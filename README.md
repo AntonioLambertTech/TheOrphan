@@ -13,3 +13,7 @@ Logic bug that turns into persistent spyware-like access until restart.
 Full write-up: [TheWriteUp](https://github.com/AntonioLambertTech/TheOrphan/blob/main/TheWriteUp)
 
 BugDisclosures: https://bugdisclosures.com/case/kqaCXoTijiKMjbNoflUc
+
+## Lockdown Mode design
+
+Lockdown Mode was tied to call state, not actual media flow. Once that state was corrupted and the session was no longer tied to a call, Lockdown stopped protecting the features listed under its protection while mic and camera stayed live. This Lockdown Mode design is similar to a backdoor.
