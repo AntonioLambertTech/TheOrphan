@@ -1,0 +1,72 @@
+On September 30, 2026, I submitted a FaceTime vulnerability to Apple titled “FaceTime Audio Session Remains Connected Without UI Controls or Recents History Entry.” I call the bug TheOrphan because the live session gets orphaned from the call state while the microphone and camera keep streaming.
+
+That is how I found the Lockdown Mode problem. Lockdown Mode is tied to the call state and the FaceTime interface, not to the actual media flow. If the state fails and the session is no longer tied to a call, Lockdown Mode stops protecting the features listed under its protection, so the bypass happens even though Lockdown Mode is on.
+
+What I demonstrated
+
+I demonstrated the following impacts to Apple with video and sysdiagnose evidence:
+
+Hidden live microphone and camera with no FaceTime interface and no way for the victim to mute or end the session.
+Silent multi-party bridging, where Attacker 1 can add two or more people without the victim knowing.
+Handoff persistence, where Attacker 1 can leave and the added people stay live with the victim.
+Call indicator masking through screen sharing and SharePlay or collaborator icons in the Dynamic Island.
+SharePlay and collaborator access in Lockdown Mode, including by people who are not in the victim’s contacts.
+Zero-click reentry after the session ends, even while the victim’s phone is locked, until the victim restarts the phone.
+Hidden live audio and video on a locked phone
+Live Captions and live translation of the victim’s speech for the attacker.
+In plain language
+
+The victim’s microphone and camera stay live after the FaceTime interface disappears. Attacker 1 never has to answer the call, and the victim cannot mute the microphone or end the session.
+
+Attacker 1 can silently add two or more people to the live session. The victim’s phone does not ring, the victim gets no notification, and the added people do not appear in Recents. Attacker 1 can leave and the added people stay live with the victim, which shows the hidden session is tied to the victim’s phone, not to the person the victim originally called. Screen sharing can mask the normal call indicator. A SharePlay or collaborator icon can replace the FaceTime icon in the Dynamic Island, so the victim does not see a normal FaceTime call. SharePlay and collaborator features can be used while the victim is in Lockdown Mode, including by Attacker 2, who is not in the victim’s contacts. Apple states SharePlay is unavailable in Lockdown Mode.
+
+After the session ends, an attacker can reopen it with zero clicks from the victim. There is no ringing, no tap, and no prompt, even while the victim’s phone is locked, and this continues until the victim restarts the phone. The attacker can also receive Live Captions of what the victim says and live translation of those captions, turning room audio into a readable transcript. Consent to start a FaceTime call with Attacker 1 is not consent to hidden live microphone and camera after trying to end it, silent added people, handoff persistence, locked zero-click reentry, Live Captions translation, and Lockdown Mode bypass until restart.
+
+Lockdown Mode is designed around state
+
+Lockdown Mode is designed terribly if its protection depends on call state. A security boundary should follow the actual media flow, not whether the interface still believes a call exists. In TheOrphan, the call state and FaceTime interface can disappear while the live session continues, and Lockdown Mode stops protecting the features listed under its protection because the state it was checking is gone.
+
+That is the architecture flaw. If orphaning state is enough to bypass Lockdown Mode, then Lockdown Mode was never protecting the session itself. It was protecting a label. When the label fails, the protection fails with it, even though Lockdown Mode is still on.
+
+Timeline
+
+September 30, 2026: I submitted the report to Apple and maintained confidentiality. October 14, 2026: Brent from Apple Product Security asked for reproducibility and sysdiagnose evidence. I supplied video and sysdiagnose files. Apple initially closed the report as unable to identify a security issue, and I resubmitted it the same day with more evidence.
+
+October 30, 2026: Brent asked for a continuous recording tapping the call indicator and showing it could not be ended or muted. I supplied that recording.
+
+November 10, 2026: I submitted the full impact chain, including silent addition, handoff persistence, Dynamic Island masking, screen sharing, SharePlay in Lockdown Mode, zero-click reentry, and Live Captions. The portal flipped to reviewing, and Brent replied, “Thank you. We will investigate this further.” November 11, 2026: The portal added prioritized for review.
+
+December 8, 2026: I told Apple that Lockdown Mode was tied to call state rather than media flow, so orphaning the state bypassed it, and that SharePlay or collaborator access replaced the FaceTime icon. December 9, 2026: The portal stated, “We reproduced the issue and are investigating. Our engineers are investigating the root cause of the issue you reported.”
+
+December 14, 2026: Brent told me Apple had determined the report to be an area for defense-in-depth enhancements as opposed to a security vulnerability, with no details about whether or when changes might be implemented. The portal stage still showed reproduced and investigating.
+
+December 14, 2026: Apple shipped iOS 27.3. The security notes listed FaceTime CVE-2026-132510, FrontBoard CVE-2026-132523, and CoreSpeech CVE-2026-145439, all credited to Apple, with no Antonio Lambert or One Island Tech credit and no Lockdown Mode wording. That evening, my iOS 27.3 test no longer reproduced the orphaned session, while unpatched devices still did.
+
+December 14, 2026: I appealed in the portal, requested escalation to Product Security Engineering Management and the Bounty Review Board, named the CVEs, and asked Apple to confirm whether they were related to my report, split across my chain, or unrelated. I also emailed Product Security requesting retroactive advisory attribution and full bounty adjudication.
+
+December 16, 2026: Apple responded, “This report does not qualify for a CVE-ID based on what was demonstrated to us. We will be addressing this issue with defense-in-depth enhancements.”
+
+My question
+
+If Apple reproduced the issue, investigated the root cause, shipped relevant FaceTime, FrontBoard, and CoreSpeech authorization CVEs the same day I was told defense-in-depth, and the behavior stopped reproducing on iOS 27.3, why was I told it was not a security vulnerability, why was no researcher credit listed, and why does it not qualify for a CVE-ID?
+
+I maintained confidentiality, supplied video and sysdiagnose evidence, and appealed through Apple channels first. I already asked Apple to confirm whether the three CVEs are related, split, or unrelated, correct the advisory credit if any is related, and formally adjudicate bounty eligibility including the Lockdown Mode bypass. Apple’s answer was no CVE-ID and defense-in-depth enhancements.
+
+Regression proof
+
+On December 14, 2026, an iPhone 17 Pro updated to iOS 27.3 no longer reproduced the orphaned session and answered normally. Unpatched devices still reproduced the hidden session. Lockdown Mode was off for that patched-device test.
+
+Timeline
+
+Private report
+2026-09-30
+Triaged
+2026-10-04
+Reproduced by vendor
+2026-12-09
+Vendor response
+2026-12-14
+Patch shipped
+2026-12-14 · IOS 27.3
+Public disclosure
+2026-12-16
